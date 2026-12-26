@@ -30,6 +30,7 @@
  *
  *	Implementation of the MessageHandling class including global return values.
  *
+ *	Changed by MarinhoLab on 2026-12-26: each thread has its own global message handler.
  */
 
 
@@ -47,6 +48,15 @@ BEGIN_NAMESPACE_QPOASES
 
 /** Default file to display messages. */
 FILE* stdFile = stdout;
+
+/* Every solver writes to the global message handler. With one for each thread,
+ * solvers in different threads don't disturb each other. Compilers older than
+ * C++11 still share one between all threads. */
+#if ( __cplusplus >= 201103L ) || ( defined(_MSC_VER) && ( _MSC_VER >= 1900 ) )
+  #define QPOASES_THREAD_LOCAL thread_local
+#else
+  #define QPOASES_THREAD_LOCAL
+#endif
 
 
 
@@ -616,7 +626,7 @@ MessageHandling* getGlobalMessageHandler( )
 {
 	#ifndef __DSPACE__
     #ifndef __XPCTARGET__
-	static MessageHandling globalMessageHandler( stdFile,VS_VISIBLE,VS_VISIBLE,VS_VISIBLE );
+	static QPOASES_THREAD_LOCAL MessageHandling globalMessageHandler( stdFile,VS_VISIBLE,VS_VISIBLE,VS_VISIBLE );
 	#endif /* __DSPACE__ */
     #endif /* __XPCTARGET__ */
 

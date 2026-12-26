@@ -30,6 +30,8 @@
  *
  *	Implementation of the Flipper class designed to manage working sets of
  *	constraints and bounds within a QProblem.
+ *
+ *	Changed by MarinhoLab on 2026-12-26: a copy takes over the size, from pull request 183 of coin-or/qpOASES.
  */
 
 
@@ -238,6 +240,10 @@ returnValue Flipper::clear( )
 returnValue Flipper::copy(	const Flipper& rhs
 							)
 {
+	/* set() sizes R, Q and T from nV and nC, so take them from rhs first. */
+	nV = rhs.nV;
+	nC = rhs.nC;
+
 	return set( &(rhs.bounds),rhs.R, &(rhs.constraints),rhs.Q,rhs.T );
 }
 
